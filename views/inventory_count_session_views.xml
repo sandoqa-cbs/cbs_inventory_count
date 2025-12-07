@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- search view -->
+    <record id="view_inventory_count_session_search" model="ir.ui.view">
+        <field name="name">inventory.count.session.search</field>
+        <field name="model">inventory.count.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+
+                <filter string="Draft"
+                    name="draft"
+                    domain="[('state','=','draft')]" />
+
+                <filter string="In-Progress"
+                    name="in_progress"
+                    domain="[('state','=','in_progress')]" />
+
+                <filter string="Review"
+                    name="review"
+                    domain="[('state','=','review')]" />
+
+                <filter string="Approval"
+                    name="approval"
+                    domain="[('state','=','approval')]" />
+
+                <filter string="Done"
+                    name="done"
+                    domain="[('state','=','done')]" />
+
+                <filter string="Rejected"
+                    name="rejected"
+                    domain="[('state','=','rejected')]" />
+            </search>
+
+        </field>
+    </record>
+
+    <!-- list view -->
+    <record id="view_inventory_count_session_list" model="ir.ui.view">
+        <field name="name">inventory.count.session.list</field>
+        <field name="model">inventory.count.session</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="state" />
+                <field name="user_id" />
+                <field name="location_id" />
+
+                <field name="line_count" />
+                <field name="qty_counted_total" />
+                <field name="qty_delta_total" />
+                <field name="date_start" />
+                <field name="date_end" />
+            </list>
+        </field>
+    </record>
+
+    <!-- form view -->
+    <record id="view_inventory_count_session_form" model="ir.ui.view">
+        <field name="name">inventory.count.session.form</field>
+        <field name="model">inventory.count.session</field>
+        <field name="arch" type="xml">
+            <form string="Inventory Count Session">
+                <header>
+
+                    <button name="action_start"
+                        string="Start Counting"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'draft'" />
+
+                    <button name="action_load_products"
+                        string="Load Products"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'draft'" />
+
+                    <button name="action_submit_count"
+                        string="Submit Count"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'in_progress'" />
+
+                    <button name="action_refuse_recount" type="object" string="Recount"
+                        class="btn-warning" invisible="state != 'approval'" />
+
+                    <button name="action_validate" type="object" string="Validate"
+                        class="btn-primary" invisible="state != 'review'" />
+
+
+                    <button name="action_validate"
+                        string="Validate"
+                        type="object"
+                        class="btn-success"
+                        invisible="state != 'review'" />
+
+                    <button name="action_approved"
+                        string="Approve"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'approval'" />
+
+                    <button name="action_rejected"
+                        string="Reject"
+                        type="object"
+                        class="btn-danger"
+                        invisible="state not in ('review','approval')" />
+
+                    <field name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,in_progress,review,approval,done,rejected" />
+
+                    <!-- *************************** -->
+
+                    <!-- Finance Manager Buttons (only visible in Approval stage) -->
+
+                    <button name="action_finance_approve"
+                        string="Finance Approve"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'approval'" />
+
+                    <button name="action_finance_recount"
+                        string="Recount Required"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'approval'" />
+
+                    <button name="action_finance_reject"
+                        string="Finance Reject"
+                        type="object"
+                        class="btn-danger"
+                        invisible="state != 'approval'" />
+
+
+                    <button string="Print Count Sheet"
+                        type="report"
+                        name="cbs_inventory_count.report_inventory_count_sheet"
+                        class="btn-secondary"
+                    />
+
+                    <button string="Print Final Report"
+                        type="report"
+                        name="cbs_inventory_count.report_inventory_count_final"
+                        class="btn-primary"
+                    />
+
+                </header>
+
+
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id" />
+                            <field name="warehouse_id" />
+                            <field name="location_id" />
+                            <field name="date_start" />
+                            <field name="date_end" />
+
+                            <field name="attendee_ids" widget="many2many_tags" />
+                            <field name="count_effective_date" />
+                            <field name="load_type" />
+
+                        </group>
+                        <group>
+                            <field name="line_count" readonly="1" />
+                            <field name="qty_counted_total" readonly="1" />
+                            <field name="qty_delta_total" readonly="1" />
+                            <field name="review_date" readonly="1" />
+                            <field name="approval_date" readonly="1" />
+                            <field name="rejection_date" readonly="1" />
+
+                            <field name="positive_qty" readonly="1" />
+                            <field name="negative_qty" readonly="1" />
+
+                            <field name="positive_value" readonly="1" />
+                            <field name="negative_value" readonly="1" />
+                            <field name="net_value" readonly="1" />
+
+                            <field name="positive_review_value" readonly="1" />
+                            <field name="negative_review_value" readonly="1" />
+                            <field name="net_review_value" readonly="1" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines">
+                            <field name="line_ids" readonly="state in ['approval', 'rejected']"
+                                context="{'default_session_id': id, 'default_location_id': location_id}">
+                                <list editable="bottom">
+                                    <field name="product_id" />
+                                    <field name="barcode_scanned" />
+                                    <field name="lot_id" />
+                                    <field name="package_id" />
+                                    <field name="location_id" />
+                                    <field name="uom_id" readonly="1" />
+                                    <field name="qty_system" />
+                                    <field name="qty_counted" />
+                                    <field name="qty_difference" readonly="1" />
+                                    <field name="scanned_by" readonly="1" />
+                                    <field name="scanned_at" readonly="1" />
+                                    <field name="note" />
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="session_id" readonly="1" />
+                                            <field name="product_id" />
+                                            <field name="barcode_scanned" />
+                                            <field name="uom_id" readonly="1" />
+                                            <field name="qty_system" />
+                                            <field name="qty_counted" />
+                                            <field name="qty_difference" readonly="1" />
+                                        </group>
+                                        <group>
+                                            <field name="location_id" />
+                                            <field name="lot_id" />
+                                            <field name="package_id" />
+                                            <field name="scanned_by" readonly="1" />
+                                            <field name="scanned_at" readonly="1" />
+                                            <field name="note" />
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <!-- =============================== -->
+                        <page string="Notes">
+                            <field name="note" nolabel="1" />
+                        </page>
+                        <!-- =============================== -->
+                        <page string="Summary (Differences)">
+                            <field name="line_ids" domain="[('qty_difference','!=',0)]">
+                                <list>
+                                    <field name="product_id" />
+                                    <field name="location_id" />
+                                    <field name="qty_system" />
+                                    <field name="qty_counted" />
+                                    <field name="qty_difference" />
+                                    <field name="net_difference_value" />
+                                    <field name="variant_percentage" />
+                                </list>
+                            </field>
+                        </page>
+
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inventory_count_session" model="ir.actions.act_window">
+        <field name="name">Count Sessions</field>
+        <field name="res_model">inventory.count.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

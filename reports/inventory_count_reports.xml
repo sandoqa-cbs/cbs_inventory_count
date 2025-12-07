@@ -1,0 +1,147 @@
+<odoo>
+
+    <report
+        id="report_inventory_count_sheet"
+        model="inventory.count.session"
+        string="Count Sheet"
+        report_type="qweb-pdf"
+        name="cbs_inventory_count.count_sheet_template"
+        file="cbs_inventory_count.count_sheet_template" />
+
+    <template id="count_sheet_template">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Count Sheet</h2>
+                <p>
+                    <strong>Session:</strong>
+                    <t t-esc="doc.name" />
+                </p>
+                <p>
+                    <strong>Location:</strong>
+                    <t t-esc="doc.location_id.display_name" />
+                </p>
+
+                <table class="table table-sm mt-4">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Lot/Serial</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="doc.line_ids" t-as="line">
+                            <tr>
+                                <td>
+                                    <t t-esc="line.product_id.display_name" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.lot_id.name or '-'" />
+                                </td>
+                                <td style="border-bottom: 1px solid #000; height: 25px;"></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+
+    <report
+        id="report_inventory_count_final"
+        model="inventory.count.session"
+        string="Final Count Report"
+        report_type="qweb-pdf"
+        name="cbs_inventory_count.final_count_report_template"
+        file="cbs_inventory_count.final_count_report_template"
+    />
+
+    <template id="final_count_report_template">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Final Count Report</h2>
+
+                <p>
+                    <strong>Session:</strong>
+                    <t t-esc="doc.name" />
+                </p>
+                <p>
+                    <strong>Location:</strong>
+                    <t t-esc="doc.location_id.display_name" />
+                </p>
+                <p>
+                    <strong>Date:</strong>
+                    <t t-esc="doc.date_end" />
+                </p>
+
+                <table class="table table-sm mt-4">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Lot/Serial</th>
+                            <th>Qty System</th>
+                            <th>Qty Counted</th>
+                            <th>Difference</th>
+                            <th>Value Before</th>
+                            <th>Net Difference Value</th>
+                            <th>Review Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="doc.line_ids" t-as="line">
+                            <tr>
+                                <td>
+                                    <t t-esc="line.product_id.display_name" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.lot_id.name or '-'" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.qty_system" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.qty_counted" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.qty_difference" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.value_before" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.net_difference_value" />
+                                </td>
+                                <td>
+                                    <t t-esc="line.review_qty_counted" />
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <h3 class="mt-4">Summary</h3>
+
+                <p>
+                    <strong>Total Positive Value:</strong>
+                    <t t-esc="doc.positive_value" />
+                </p>
+                <p>
+                    <strong>Total Negative Value:</strong>
+                    <t t-esc="doc.negative_value" />
+                </p>
+                <p>
+                    <strong>Net Value:</strong>
+                    <t t-esc="doc.net_value" />
+                </p>
+
+                <div class="mt-5">
+                    <p>
+                        <strong>Finance Manager Signature: ____________________________</strong>
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
